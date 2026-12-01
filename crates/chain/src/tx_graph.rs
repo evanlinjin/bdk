@@ -932,11 +932,11 @@ impl<A: Anchor> TxGraph<A> {
     /// will be stored but will not be considered canonical. See [`TxUpdate`] for more details.
     pub fn apply_update(&mut self, update: TxUpdate<A>) -> ChangeSet<A> {
         let mut changeset = ChangeSet::<A>::default();
-        for tx in update.txs {
-            changeset.merge(self.insert_tx(tx));
-        }
         for (outpoint, txout) in update.txouts {
             changeset.merge(self.insert_txout(outpoint, txout));
+        }
+        for tx in update.txs {
+            changeset.merge(self.insert_tx(tx));
         }
         for (anchor, txid) in update.anchors {
             changeset.merge(self.insert_anchor(txid, anchor));
@@ -971,11 +971,11 @@ impl<A: Anchor> TxGraph<A> {
 
     /// Applies [`ChangeSet`] to [`TxGraph`].
     pub fn apply_changeset(&mut self, changeset: ChangeSet<A>) {
-        for tx in changeset.txs {
-            let _ = self.insert_tx(tx);
-        }
         for (outpoint, txout) in changeset.txouts {
             let _ = self.insert_txout(outpoint, txout);
+        }
+        for tx in changeset.txs {
+            let _ = self.insert_tx(tx);
         }
         for (anchor, txid) in changeset.anchors {
             let _ = self.insert_anchor(txid, anchor);
@@ -1125,8 +1125,8 @@ impl<A: Ord> Merge for ChangeSet<A> {
     fn merge(&mut self, other: Self) {
         // We use `extend` instead of `BTreeMap::append` due to performance issues with `append`.
         // Refer to https://github.com/rust-lang/rust/issues/34666#issuecomment-675658420
-        self.txs.extend(other.txs);
         self.txouts.extend(other.txouts);
+        self.txs.extend(other.txs);
         self.anchors.extend(other.anchors);
 
         // first_seen timestamps should only decrease
